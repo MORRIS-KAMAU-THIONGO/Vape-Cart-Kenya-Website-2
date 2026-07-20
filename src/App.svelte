@@ -1,5 +1,11 @@
 <script>
-  import { roleDefinitions, defaultEmployeeEmails, hasAccess, getStoredUser, saveUserSession, clearUserSession } from './lib/access';
+  import { roleDefinitions, defaultEmployeeEmails, hasAccess, getStoredUser, saveUserSession, clearUserSession, getRoleCapabilities } from './lib/access';
+
+  const catalogItems = [
+    { name: 'Midnight Mint', price: 'KSh 1,800', note: 'Cool mint pod with smooth draw.' },
+    { name: 'Citrus Burst', price: 'KSh 2,100', note: 'Bright citrus flavor for daytime use.' },
+    { name: 'Classic Tobacco', price: 'KSh 1,600', note: 'Balanced profile for loyal regulars.' },
+  ];
 
   let role = 'customer';
   let employeeEmails = [...defaultEmployeeEmails];
@@ -84,6 +90,11 @@
       <h2>Current role</h2>
       <p><strong>{roleDefinitions[role].label}</strong>: {roleDefinitions[role].summary}</p>
       <p>{notice || 'Choose a role to begin.'}</p>
+      <ul class="capability-list">
+        {#each getRoleCapabilities(role) as capability}
+          <li>{capability}</li>
+        {/each}
+      </ul>
       <form class="auth-form" on:submit={handleSignIn}>
         <label>
           Email
@@ -125,6 +136,19 @@
         <input type="email" name="email" placeholder="Add employee email" />
         <button type="submit">Add</button>
       </form>
+    </div>
+  </section>
+
+  <section class="panel catalog-panel">
+    <h2>Catalog preview</h2>
+    <div class="catalog-grid">
+      {#each catalogItems as item}
+        <article class="catalog-card">
+          <h3>{item.name}</h3>
+          <p>{item.note}</p>
+          <strong>{item.price}</strong>
+        </article>
+      {/each}
     </div>
   </section>
 </main>
@@ -214,5 +238,44 @@
     background: #e8f2ff;
     color: #24589d;
     font-size: 0.95rem;
+  }
+
+  .capability-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    margin: 0.75rem 0 0;
+    list-style: none;
+  }
+
+  .capability-list li {
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    background: #f2f7ff;
+    color: #234878;
+    font-size: 0.9rem;
+  }
+
+  .catalog-panel {
+    margin-top: 1rem;
+  }
+
+  .catalog-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .catalog-card {
+    border: 1px solid #e4ebf6;
+    border-radius: 12px;
+    padding: 1rem;
+    background: #fbfdff;
+  }
+
+  .catalog-card h3 {
+    margin-top: 0;
+    margin-bottom: 0.4rem;
   }
 </style>

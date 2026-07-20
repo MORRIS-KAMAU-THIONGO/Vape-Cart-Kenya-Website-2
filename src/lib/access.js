@@ -83,6 +83,18 @@ export function clearUserSession() {
   storage.removeItem(USER_SESSION_KEY);
 }
 
+export function getRoleCapabilities(role) {
+  if (role === 'admin') {
+    return ['View catalog', 'View orders', 'Manage employees'];
+  }
+
+  if (role === 'employee') {
+    return ['View catalog', 'View orders'];
+  }
+
+  return ['View catalog'];
+}
+
 export function hasAccess(role, action) {
   if (role === 'admin') {
     return true;
