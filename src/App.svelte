@@ -1,10 +1,21 @@
 <script>
-  import { roleDefinitions, defaultEmployeeEmails, hasAccess } from './lib/access';
+  import { roleDefinitions, defaultEmployeeEmails, hasAccess, getStoredUser, saveUserSession, clearUserSession } from './lib/access';
 
   let role = 'customer';
   let employeeEmails = [...defaultEmployeeEmails];
   let selectedAction = 'view_catalog';
   let notice = '';
+  let userEmail = '';
+  let signedInUser = getStoredUser();
+
+  function applyStoredSession() {
+    const storedUser = getStoredUser();
+    if (storedUser) {
+      role = storedUser.role;
+      userEmail = storedUser.email || '';
+      notice = `${roleDefinitions[storedUser.role].label} session restored.`;
+    }
+  }
 
   function setRole(nextRole) {
     role = nextRole;
@@ -24,6 +35,30 @@
     notice = `Added ${email} to the employee access list.`;
     event.currentTarget.reset();
   }
+
+  function handleSignIn(event) {
+    event.preventDefault();
+    const nextRole = role === 'customer' ? 'customer' : role;
+    const email = userEmail.trim();
+
+    if (!email) {
+      notice = 'Please enter an email address before signing in.';
+      return;
+    }
+
+    const persistedUser = saveUserSession({ role: nextRole, email });
+    signedInUser = persistedUser;
+    notice = `Signed in as ${email} with ${roleDefinitions[nextRole].label} access.`;
+  }
+
+  function handleSignOut() {
+    clearUserSession();
+    signedInUser = null;
+    role = 'customer';
+    notice = 'Signed out. Demo access reset to customer.';
+  }
+
+  applyStoredSession();
 </script>
 
 <svelte:head>
@@ -49,6 +84,19 @@
       <h2>Current role</h2>
       <p><strong>{roleDefinitions[role].label}</strong>: {roleDefinitions[role].summary}</p>
       <p>{notice || 'Choose a role to begin.'}</p>
+      <form class="auth-form" on:submit={handleSignIn}>
+        <label>
+          Email
+          <input bind:value={userEmail} type="email" name="email" placeholder="name@example.com" />
+        </label>
+        <div class="auth-actions">
+          <button type="submit">Sign in</button>
+          <button type="button" on:click={handleSignOut}>Sign out</button>
+        </div>
+      </form>
+      {#if signedInUser}
+        <p class="session-pill">Signed in as {signedInUser.email}</p>
+      {/if}
     </div>
   </section>
 
@@ -146,5 +194,25 @@
     margin-bottom: 0.8rem;
     border: 1px solid #c9d4e5;
     border-radius: 8px;
+  }
+
+  .auth-form {
+    margin-top: 1rem;
+  }
+
+  .auth-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .session-pill {
+    margin-top: 0.75rem;
+    display: inline-block;
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    background: #e8f2ff;
+    color: #24589d;
+    font-size: 0.95rem;
   }
 </style>

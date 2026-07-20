@@ -15,7 +15,7 @@
 ## Step 2: Authentication & authorization
 - [x] Create a lightweight role switcher for demo access
 - [x] Show role-based permission results in the UI
-- [ ] Add persistent user/session-based auth flow next
+- [x] Add persistent user/session-based auth flow next
 
 ## Step 3: Admin/employee/customer views
 - [x] Admin: view role and access controls
@@ -27,6 +27,6 @@
 - [x] Run a local production build smoke test
 
 ## Step 5: Deployment prep (optional)
-- [ ] Document environment variables
-- [ ] Add production-ready settings notes
+- [x] Document environment variables
+- [x] Add production-ready settings notes
 
