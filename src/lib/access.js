@@ -15,6 +15,7 @@ export const roleDefinitions = {
 
 export const defaultEmployeeEmails = ['ops@vapecart.co.ke', 'sales@vapecart.co.ke'];
 const USER_SESSION_KEY = 'vapecart-demo-user';
+const EMPLOYEE_EMAILS_KEY = 'vapecart-employee-emails';
 const USER_SESSION_TTL_MS = 1000 * 60 * 60 * 24;
 
 function safeStorage(storage) {
@@ -81,6 +82,49 @@ export function clearUserSession() {
   }
 
   storage.removeItem(USER_SESSION_KEY);
+}
+
+export function getStoredEmployeeEmails() {
+  const storage = safeStorage(globalThis.localStorage) ?? safeStorage(globalThis.sessionStorage);
+  if (!storage) {
+    return [...defaultEmployeeEmails];
+  }
+
+  const rawValue = storage.getItem(EMPLOYEE_EMAILS_KEY);
+  if (!rawValue) {
+    return [...defaultEmployeeEmails];
+  }
+
+  try {
+    const parsed = JSON.parse(rawValue);
+    if (!Array.isArray(parsed)) {
+      return [...defaultEmployeeEmails];
+    }
+
+    return parsed;
+  } catch (error) {
+    return [...defaultEmployeeEmails];
+  }
+}
+
+export function saveEmployeeEmails(emails) {
+  const storage = safeStorage(globalThis.localStorage) ?? safeStorage(globalThis.sessionStorage);
+  if (!storage) {
+    return null;
+  }
+
+  const normalized = [...new Set(emails.filter(Boolean))];
+  storage.setItem(EMPLOYEE_EMAILS_KEY, JSON.stringify(normalized));
+  return normalized;
+}
+
+export function clearEmployeeEmails() {
+  const storage = safeStorage(globalThis.localStorage) ?? safeStorage(globalThis.sessionStorage);
+  if (!storage) {
+    return;
+  }
+
+  storage.removeItem(EMPLOYEE_EMAILS_KEY);
 }
 
 export function getRoleCapabilities(role) {

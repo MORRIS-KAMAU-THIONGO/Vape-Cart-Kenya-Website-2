@@ -1,5 +1,5 @@
 <script>
-  import { roleDefinitions, defaultEmployeeEmails, hasAccess, getStoredUser, saveUserSession, clearUserSession, getRoleCapabilities } from './lib/access';
+  import { roleDefinitions, hasAccess, getStoredUser, saveUserSession, clearUserSession, getRoleCapabilities, getStoredEmployeeEmails, saveEmployeeEmails, clearEmployeeEmails } from './lib/access';
 
   const catalogItems = [
     { name: 'Midnight Mint', price: 'KSh 1,800', note: 'Cool mint pod with smooth draw.' },
@@ -8,7 +8,7 @@
   ];
 
   let role = 'customer';
-  let employeeEmails = [...defaultEmployeeEmails];
+  let employeeEmails = getStoredEmployeeEmails();
   let selectedAction = 'view_catalog';
   let notice = '';
   let userEmail = '';
@@ -37,9 +37,20 @@
       return;
     }
 
-    employeeEmails = [...employeeEmails, email];
+    if (employeeEmails.includes(email)) {
+      notice = `${email} is already in the employee access list.`;
+      return;
+    }
+
+    const nextEmails = [...employeeEmails, email];
+    employeeEmails = saveEmployeeEmails(nextEmails) ?? nextEmails;
     notice = `Added ${email} to the employee access list.`;
     event.currentTarget.reset();
+  }
+
+  function handleResetEmployeeEmails() {
+    employeeEmails = saveEmployeeEmails([]) ?? [];
+    notice = 'Employee access list reset to defaults.';
   }
 
   function handleSignIn(event) {
@@ -134,7 +145,10 @@
       </ul>
       <form on:submit={handleEmployeeEmailSubmit}>
         <input type="email" name="email" placeholder="Add employee email" />
-        <button type="submit">Add</button>
+        <div class="auth-actions">
+          <button type="submit">Add</button>
+          <button type="button" on:click={handleResetEmployeeEmails}>Reset</button>
+        </div>
       </form>
     </div>
   </section>
